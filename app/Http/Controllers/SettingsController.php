@@ -35,12 +35,12 @@ class SettingsController extends Controller
             $assessmentCount = env('ASSESSMENT_WORKERS', 3);
             $reportCount = env('REPORT_WORKERS', 1);
 
-            if (function_exists('exec') && !in_array('exec', explode(',', ini_get('disable_functions')))) {
+            if (!app()->environment('testing') && function_exists('exec') && !in_array('exec', explode(',', ini_get('disable_functions')))) {
                 $cmd = "docker compose up -d --build --scale queue_assessment={$assessmentCount} --scale queue_reports={$reportCount} 2>&1";
                 @exec($cmd);
             }
 
-            Log::info('QUEUE_RESTART_REQUESTED: Queue worker restart & scale command executed by administrator.', [
+            $this->safeLog('info', 'QUEUE_RESTART_REQUESTED: Queue worker restart & scale command executed by administrator.', [
                 'user_id' => $request->user()->id,
                 'user_email' => $request->user()->email,
                 'assessment_count' => $assessmentCount,
@@ -51,7 +51,7 @@ class SettingsController extends Controller
                 ->route('settings.index')
                 ->with('success', 'Queue worker restart signal transmitted successfully.');
         } catch (\Throwable $e) {
-            Log::error('QUEUE_RESTART_FAILED: ' . $e->getMessage());
+            $this->safeLog('error', 'QUEUE_RESTART_FAILED: ' . $e->getMessage());
             return redirect()
                 ->route('settings.index')
                 ->with('error', 'Failed to restart queue workers: ' . $e->getMessage());
@@ -73,7 +73,7 @@ class SettingsController extends Controller
         try {
             Artisan::call('migrate', ['--force' => true]);
 
-            Log::info('MIGRATE_EXECUTED: Database migration executed by administrator.', [
+            $this->safeLog('info', 'MIGRATE_EXECUTED: Database migration executed by administrator.', [
                 'user_id' => $request->user()->id,
             ]);
 
@@ -81,7 +81,7 @@ class SettingsController extends Controller
                 ->route('settings.index')
                 ->with('success', 'Database migration executed successfully.');
         } catch (\Throwable $e) {
-            Log::error('MIGRATE_FAILED: ' . $e->getMessage());
+            $this->safeLog('error', 'MIGRATE_FAILED: ' . $e->getMessage());
             return redirect()
                 ->route('settings.index')
                 ->with('error', 'Database migration failed: ' . $e->getMessage());
@@ -103,7 +103,7 @@ class SettingsController extends Controller
         try {
             Artisan::call('config:clear');
 
-            Log::info('CONFIG_CLEAR_EXECUTED: Configuration cache cleared by administrator.', [
+            $this->safeLog('info', 'CONFIG_CLEAR_EXECUTED: Configuration cache cleared by administrator.', [
                 'user_id' => $request->user()->id,
             ]);
 
@@ -111,7 +111,7 @@ class SettingsController extends Controller
                 ->route('settings.index')
                 ->with('success', 'Configuration cache cleared successfully.');
         } catch (\Throwable $e) {
-            Log::error('CONFIG_CLEAR_FAILED: ' . $e->getMessage());
+            $this->safeLog('error', 'CONFIG_CLEAR_FAILED: ' . $e->getMessage());
             return redirect()
                 ->route('settings.index')
                 ->with('error', 'Failed to clear config cache: ' . $e->getMessage());
@@ -133,7 +133,7 @@ class SettingsController extends Controller
         try {
             Artisan::call('cache:clear');
 
-            Log::info('CACHE_CLEAR_EXECUTED: Application cache cleared by administrator.', [
+            $this->safeLog('info', 'CACHE_CLEAR_EXECUTED: Application cache cleared by administrator.', [
                 'user_id' => $request->user()->id,
             ]);
 
@@ -141,7 +141,7 @@ class SettingsController extends Controller
                 ->route('settings.index')
                 ->with('success', 'Application cache cleared successfully.');
         } catch (\Throwable $e) {
-            Log::error('CACHE_CLEAR_FAILED: ' . $e->getMessage());
+            $this->safeLog('error', 'CACHE_CLEAR_FAILED: ' . $e->getMessage());
             return redirect()
                 ->route('settings.index')
                 ->with('error', 'Failed to clear application cache: ' . $e->getMessage());
@@ -163,7 +163,7 @@ class SettingsController extends Controller
         try {
             Artisan::call('route:clear');
 
-            Log::info('ROUTE_CLEAR_EXECUTED: Route cache cleared by administrator.', [
+            $this->safeLog('info', 'ROUTE_CLEAR_EXECUTED: Route cache cleared by administrator.', [
                 'user_id' => $request->user()->id,
             ]);
 
@@ -171,7 +171,7 @@ class SettingsController extends Controller
                 ->route('settings.index')
                 ->with('success', 'Route cache cleared successfully.');
         } catch (\Throwable $e) {
-            Log::error('ROUTE_CLEAR_FAILED: ' . $e->getMessage());
+            $this->safeLog('error', 'ROUTE_CLEAR_FAILED: ' . $e->getMessage());
             return redirect()
                 ->route('settings.index')
                 ->with('error', 'Failed to clear route cache: ' . $e->getMessage());
@@ -193,7 +193,7 @@ class SettingsController extends Controller
         try {
             Artisan::call('optimize:clear');
 
-            Log::info('OPTIMIZE_CLEAR_EXECUTED: Optimization cache cleared by administrator.', [
+            $this->safeLog('info', 'OPTIMIZE_CLEAR_EXECUTED: Optimization cache cleared by administrator.', [
                 'user_id' => $request->user()->id,
             ]);
 
@@ -201,7 +201,7 @@ class SettingsController extends Controller
                 ->route('settings.index')
                 ->with('success', 'Optimization caches cleared successfully.');
         } catch (\Throwable $e) {
-            Log::error('OPTIMIZE_CLEAR_FAILED: ' . $e->getMessage());
+            $this->safeLog('error', 'OPTIMIZE_CLEAR_FAILED: ' . $e->getMessage());
             return redirect()
                 ->route('settings.index')
                 ->with('error', 'Failed to clear optimization cache: ' . $e->getMessage());
@@ -219,7 +219,7 @@ class SettingsController extends Controller
         try {
             Artisan::call('db:seed', ['--force' => true]);
 
-            Log::info('DB_SEED_EXECUTED: Database seeder executed.', [
+            $this->safeLog('info', 'DB_SEED_EXECUTED: Database seeder executed.', [
                 'user_id' => $request->user()->id,
                 'user_role' => $request->user()->role,
             ]);
@@ -228,10 +228,22 @@ class SettingsController extends Controller
                 ->route('settings.index')
                 ->with('success', 'Database seeders executed successfully.');
         } catch (\Throwable $e) {
-            Log::error('DB_SEED_FAILED: ' . $e->getMessage());
+            $this->safeLog('error', 'DB_SEED_FAILED: ' . $e->getMessage());
             return redirect()
                 ->route('settings.index')
                 ->with('error', 'Database seeding failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Safely log messages without letting stream/permission errors abort the operation.
+     */
+    private function safeLog(string $level, string $message, array $context = []): void
+    {
+        try {
+            Log::log($level, $message, $context);
+        } catch (\Throwable) {
+            // Silently absorb logging failures so filesystem/stream errors don't crash requests
         }
     }
 }

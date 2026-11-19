@@ -29,8 +29,9 @@ abstract class TestCase extends BaseTestCase
         }
 
         $logFile = storage_path('logs/laravel.log');
-        if (file_exists($logFile)) {
-            @chmod($logFile, 0666);
+        if (!file_exists($logFile)) {
+            @touch($logFile);
         }
+        @chmod($logFile, 0777);
     }
 }
