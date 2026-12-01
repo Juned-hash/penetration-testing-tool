@@ -16,7 +16,7 @@ services:
       DB_CONNECTION: mysql
       DB_HOST: mysql
       DB_PORT: 3306
-      DB_DATABASE: penetration_testing
+      DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: pentest_user
       DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
@@ -50,7 +50,7 @@ services:
     container_name: pentest_mysql
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: penetration_testing
+      MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: pentest_user
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -100,7 +100,7 @@ services:
       DB_CONNECTION: mysql
       DB_HOST: mysql
       DB_PORT: 3306
-      DB_DATABASE: penetration_testing
+      DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: pentest_user
       DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
@@ -140,7 +140,7 @@ services:
       DB_CONNECTION: mysql
       DB_HOST: mysql
       DB_PORT: 3306
-      DB_DATABASE: penetration_testing
+      DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: pentest_user
       DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
