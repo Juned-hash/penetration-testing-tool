@@ -18,7 +18,7 @@ services:
       DB_PORT: 3306
       DB_DATABASE: penetration_testing
       DB_USERNAME: pentest_user
-      DB_PASSWORD: pentest_password
+      DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_CLIENT: phpredis
@@ -52,7 +52,7 @@ services:
     environment:
       MYSQL_DATABASE: penetration_testing
       MYSQL_USER: pentest_user
-      MYSQL_PASSWORD: pentest_password
+      MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: root_password
     ports:
       - "33066:3306"
@@ -102,7 +102,7 @@ services:
       DB_PORT: 3306
       DB_DATABASE: penetration_testing
       DB_USERNAME: pentest_user
-      DB_PASSWORD: pentest_password
+      DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_CLIENT: phpredis
@@ -142,7 +142,7 @@ services:
       DB_PORT: 3306
       DB_DATABASE: penetration_testing
       DB_USERNAME: pentest_user
-      DB_PASSWORD: pentest_password
+      DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_CLIENT: phpredis
