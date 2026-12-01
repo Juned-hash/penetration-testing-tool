@@ -53,7 +53,7 @@ services:
       MYSQL_DATABASE: penetration_testing
       MYSQL_USER: pentest_user
       MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
       - "33066:3306"
     volumes:
