@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Trust only the central Nginx reverse proxy
         $middleware->trustProxies(
-            at: ['CENTRAL_NGINX_IP'],
+            at: env('CENTRAL_NGINX_IP', ''),
             headers: Request::HEADER_X_FORWARDED_FOR |
                      Request::HEADER_X_FORWARDED_HOST |
                      Request::HEADER_X_FORWARDED_PORT |
